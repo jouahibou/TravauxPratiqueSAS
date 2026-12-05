@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-05T05:41:23.000639Z",
+  "_captured_run_id": "r_9cc4fccfb9c34f48b668ae1a082bebbc",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.PEOPLE has 6 observations and 1 variables.",
+    "NOTE: There were 6 observations read from the data set WORK.PEOPLE.",
+    "NOTE: The data set WORK.SEPARATE has 6 observations and 4 variables.",
+    "NOTE: There were 6 observations read from the data set WORK.SEPARATE."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

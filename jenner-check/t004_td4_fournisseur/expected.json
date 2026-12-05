@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-05T05:41:23.033121Z",
+  "_captured_run_id": "r_145a63b389c2422785b1a7a8cfae9c97",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set SASUSER.FOURNISSEUR has 16 observations and 6 variables.",
+    "NOTE: Output dataset WORK.MONTANT has 5 observations and 4 variables.",
+    "NOTE: There were 5 observations read from the data set WORK.MONTANT.",
+    "NOTE: Output dataset WORK.MOYENNE_PRIX has 6 observations and 4 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

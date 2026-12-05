@@ -1,0 +1,186 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          libname SAS "./";
+NOTE: Library SAS assigned path=./.
+4          /* small stand-in for the table that proc import builds from IMC.xls */
+5          data SAS.base;
+6            input ID sexe $ an mois poids taille zep $;
+7            datalines;
+16         ;
+17         run;
+NOTE: DATA SAS.BASE
+
+NOTE: Processing inline DATALINES (8 lines)
+
+NOTE: The data set SAS.BASE has 8 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+18
+19         data SAS.IMC;
+20         SET SAS.base;
+21         format date_entree date_naissance date_apr date9.;
+22         date_entree = MDY(2,17,1997);
+23         date_naissance=intnx('YEAR',date_entree,-an,'S');
+24         date_apr = intnx('MONTH',date_naissance,-mois,'S');
+25         CODE = cats('33-',put(date_apr,date9.));
+26         DROP date_entree date_naissance date_apr;
+27         run;
+NOTE: DATA SAS.IMC
+
+
+NOTE: There were 8 observations read from the data set SAS.BASE.
+NOTE: The data set SAS.IMC has 8 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+28         proc print data = SAS.IMC;
+29         run;
+NOTE: PROC PRINT data=SAS.IMC
+
+
+NOTE: There were 8 observations read from the data set SAS.IMC.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+30         * 3. A partir de cette table, cr�er la table feminin qui contient les donn�es des individus
+31         dont la variable SEXE vaut F. De la m�me mani�re, cr�er la table masculin qui
+32         contient les donn�es des individus dont la variable SEXE vaut G. La variable SEXE
+33         sera supprim�e des tables feminin et masculin;
+34         *table f�minin;
+35         data SAS.feminin;
+36         set SAS.IMC;
+37         where SEXE='F';
+38         drop SEXE;
+39         run;
+NOTE: DATA SAS.FEMININ
+
+
+NOTE: There were 4 observations read from the data set SAS.IMC.
+      WHERE SEXE='F';
+NOTE: The data set SAS.FEMININ has 4 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+40         proc print data = SAS.feminin;
+41         run;
+NOTE: PROC PRINT data=SAS.FEMININ
+
+
+NOTE: There were 4 observations read from the data set SAS.FEMININ.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+42
+43         *table masculin;
+44         data SAS.masculin;
+45         set SAS.IMC;
+46         where SEXE='G';
+47         drop SEXE;
+48         run;
+NOTE: DATA SAS.MASCULIN
+
+
+NOTE: There were 4 observations read from the data set SAS.IMC.
+      WHERE SEXE='G';
+NOTE: The data set SAS.MASCULIN has 4 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+49         proc print data = SAS.masculin;
+50         run;
+NOTE: PROC PRINT data=SAS.MASCULIN
+
+
+NOTE: There were 4 observations read from the data set SAS.MASCULIN.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+51
+52         * 4 .Cr�er  la  table  zep  qui  contient  les  individus  en  zone  ZEP.;
+53         data SAS.Zep;
+54         set SAS.IMC;
+55         where ZEP='O';
+56         run;
+NOTE: DATA SAS.ZEP
+
+
+NOTE: There were 5 observations read from the data set SAS.IMC.
+      WHERE ZEP='O';
+NOTE: The data set SAS.ZEP has 5 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+57         proc print data = SAS.Zep;
+58         run;
+NOTE: PROC PRINT data=SAS.ZEP
+
+
+NOTE: There were 5 observations read from the data set SAS.ZEP.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+59
+60          * 5. Cr�er  la  table  selection1  qui  contient  les  individus  ayant  un  poids  strictement  sup�-
+61         rieur  �  14  et  une  taille  strictement  inf�rieure  �  100;
+62
+63         data SAS.selection1;
+64         set SAS.IMC;
+65         IF (poids < 14 AND taille < 100 ) ;
+66         run;
+NOTE: DATA SAS.SELECTION1
+
+
+NOTE: There were 8 observations read from the data set SAS.IMC.
+NOTE: The data set SAS.SELECTION1 has 5 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+67         proc print data = SAS.selection1;
+68         run;
+NOTE: PROC PRINT data=SAS.SELECTION1
+
+
+NOTE: There were 5 observations read from the data set SAS.SELECTION1.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+69
+70         * 6. Fusionner   les   deux   tables   zep   et   selection1   en   fonction   du   num�ro   d�identi?cation
+71         (ID) ;
+72         Proc sort data=SAS.zep; by ID ; run ;
+NOTE: PROC SORT data=SAS.ZEP
+
+NOTE: There were 5 observations read from the data set SAS.ZEP.
+NOTE: The data set SAS.ZEP has 5 observations and 8 variables.
+NOTE: PROC SORT statement used.
+73         Proc sort data=SAS.selection1; by ID ; run ;
+NOTE: PROC SORT data=SAS.SELECTION1
+
+NOTE: There were 5 observations read from the data set SAS.SELECTION1.
+NOTE: The data set SAS.SELECTION1 has 5 observations and 8 variables.
+NOTE: PROC SORT statement used.
+74         Data SAS.fusion;
+75         Merge SAS.zep SAS.selection1 ;
+76         By ID ;
+77         Run ;
+NOTE: DATA SAS.FUSION
+
+
+NOTE: There were 5 observations read from the data set SAS.ZEP.
+NOTE: There were 5 observations read from the data set SAS.SELECTION1.
+NOTE: The data set SAS.FUSION has 6 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+78         proc print data = SAS.fusion;
+79         run;
+NOTE: PROC PRINT data=SAS.FUSION
+
+
+NOTE: There were 6 observations read from the data set SAS.FUSION.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+80

@@ -1,0 +1,147 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* small stand-in for sasuser.fournisseur (orders of 2013) */
+4          data sasuser.fournisseur;
+5            input fournisseur $ reference $ date :date9. quantite prix;
+6            achat = quantite*prix;
+7            format date date9.;
+8            datalines;
+25         ;
+26         run;
+NOTE: DATA SASUSER.FOURNISSEUR
+
+NOTE: Processing inline DATALINES (16 lines)
+
+NOTE: The data set SASUSER.FOURNISSEUR has 16 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+27
+28         /*Exercice 1*/
+29         /* 1. Utilisez PROC MEANS afin de construire une table SAS dans laquelle vous disposerez du
+30         montant commandé auprès de chaque fournisseur */
+31         proc means data= sasuser.fournisseur noprint SUM nonobs;
+32         class fournisseur;
+33         var achat ;
+34         output out=Montant SUM=achat;
+35         run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.MONTANT has 5 observations and 4 variables.
+NOTE: PROC MEANS statement used.
+36         /*Afficher la table*/
+37         proc print data=Montant;
+38         run;
+NOTE: PROC PRINT data=WORK.MONTANT
+
+
+NOTE: There were 5 observations read from the data set WORK.MONTANT.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+39         /* 2. Ajoutez à cette table la part que présente chaque fournisseur dans les achats de cette entreprise*/
+40
+41         proc tabulate data=sasuser.fournisseur;
+42         class fournisseur;
+43         var achat ;
+44         table ALL (achat)*(SUM MEAN PCTSUM),(fournisseur ALL)
+45         ;
+46
+47         run;
+NOTE: PROC TABULATE
+48
+49         /**3. Le directeur de cette entreprise souhaite connaître le prix moyen des produits achetés
+50         en 2013. Une simple moyenne sur la variable PRIX ne donnera pas un résultat correct
+51         puisqu’il faudrait pondérer par les quantités;*/
+52         proc means data= sasuser.fournisseur  MEAN nonobs;
+53         var Prix/WEIGHT= quantite;
+54         output out=Moyenne_Prix;
+55         run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.MOYENNE_PRIX has 6 observations and 4 variables.
+NOTE: PROC MEANS statement used.
+56
+57         /* 4. Construisez une table SAS dans laquelle vous présentez les achats effectués chaque mois
+58         par cette entreprise*/
+59         /*création de la variable mois*/
+60         data Mois;
+61         set sasuser.fournisseur;
+62         month=month(date);
+63         run;
+NOTE: DATA WORK.MOIS
+
+
+NOTE: There were 16 observations read from the data set SASUSER.FOURNISSEUR.
+NOTE: The data set WORK.MOIS has 16 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+64         /* Calculs du montant par Mois*/
+65         proc means data= Mois  SUM nonobs;
+66         class month;
+67         var achat ;
+68         output out=Mois_Achat;
+69         run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.MOIS_ACHAT has 45 observations and 5 variables.
+NOTE: PROC MEANS statement used.
+70
+71         /* 5.Au moyen de PROC MEANS, construisez une table SAS vous indiquant le nombre de
+72         commandes effectuées, le nombre d’unités commandées et le montant total des achats
+73         effectués pour l’année 2013 et pour chaque référence. ;*/
+74         proc means data= sasuser.fournisseur sum;
+75         class reference;
+76         var quantite achat/ weight=quantite;
+77         output out=Stat ;
+78         run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.STAT has 24 observations and 6 variables.
+NOTE: PROC MEANS statement used.
+79
+80         * EXERCICE 2;
+81         * 1.Utilisez PROC FREQ afin de construire un tableau croisé donnant, pour chaque fournisseur
+82         et chaque mois, le nombre de commandes effectuées;
+83         proc freq data = Mois;
+84         tables  reference*month/nocol norow nopercent;
+85         run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
+86
+87         /* 2. Á l’intérieur de ce tableau, vous indiquerez le nombre de commande effectuées,
+88         ainsi que les montants de ces commandes*/
+89
+90         proc tabulate data=Mois;
+91         class month fournisseur;
+92         var achat ;
+93         table ALL ( month*achat)*(N sum), (fournisseur ALL)
+94         ;
+95         run;
+NOTE: PROC TABULATE
+96
+97         /*3. Á l’intérieur du tableau, exprimez les
+98         montants moyens commandés, ainsi que la part de chaque fournisseur pour les achats du
+99         mois.*/
+100        proc tabulate data=Mois;
+101        class month fournisseur;
+102        var achat ;
+103        table ALL ( month*achat)*(SUM COLPCTSUM),(fournisseur ALL)
+104        ;
+105
+106        run;
+NOTE: PROC TABULATE
+107
+108        /*4.Estimez un modèle linéaire de régression de la quantité commande en fonction du prix
+109        unitaire*/
+110
+111        proc Reg data=sasuser.fournisseur;
+112        	title "Regression linéaire";
+113        	model quantite = prix;
+114        	run;
+115
+116
+NOTE: PROC REG data=SASUSER.FOURNISSEUR
+
+NOTE: PROC REG: processed 1 job(s) in batch
+NOTE: ODS plot written: ./ods_output/reg_diagnostics.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals.svg
+NOTE: ODS plot written: ./ods_output/reg_fitplot.svg

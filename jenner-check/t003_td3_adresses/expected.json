@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-05T05:41:23.019120Z",
+  "_captured_run_id": "r_8838a6b8b86847deb959756831167eb2",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.ADRESSES has 3 observations and 1 variables.",
+    "NOTE: There were 3 observations read from the data set WORK.ADRESSES.",
+    "NOTE: The data set WORK.ADRESS has 3 observations and 6 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
