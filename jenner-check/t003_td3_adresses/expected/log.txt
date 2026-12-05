@@ -1,0 +1,39 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* Creation de la table Adresses avec contant*/
+5          data Adresses;
+6          input contant $25.;
+7          datalines;
+11         ;
+12
+13         run;
+NOTE: DATA WORK.ADRESSES
+
+NOTE: Processing inline DATALINES (3 lines)
+
+NOTE: The data set WORK.ADRESSES has 3 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+14         /*Nom doit prendre le
+15         nom votre contact, Numero, le numéro de la rue dans laquelle il habite, RUE, le nom de la rue, CP, le
+16         code postale et Ville le nom de la ville.*/
+17
+18         data Adress;
+19         set Adresses;
+20          Nom=scan(contant, 1, '_');
+21             Numero=scan(contant, 2, '_');
+22             RUE=scan(contant, 3, '_');
+23             CP=scan(contant, 4, '_');
+24             Ville=scan(contant, 5, '_');
+25             run;
+NOTE: DATA WORK.ADRESS
+
+
+NOTE: There were 3 observations read from the data set WORK.ADRESSES.
+NOTE: The data set WORK.ADRESS has 3 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
